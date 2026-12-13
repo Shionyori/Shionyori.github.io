@@ -55,7 +55,7 @@ tags:
 | Windows → WSL2（localhost） | Mirrored      | 成功，WSL2 的 `eth0`（Hyper-V 投递） |
 | WSL2 → Windows（localhost） | NAT           | 失败                     |
 | WSL2 → Windows（localhost） | Mirrored      | 成功，Windows 的 `lo`（识别为本地回环）  |
-| WSL2 → Windows（网关/局域网IP）    | NAT / Mirrored | Windows 的物理/虚拟网卡（外部流量）       |
+| WSL2 → Windows（网关/局域网 IP）    | NAT / Mirrored | Windows 的物理/虚拟网卡（外部流量）       |
 
 经过了解，得知 NAT 模式和 Mirrored 模式下，数据包的交换机制有所不同：
 

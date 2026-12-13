@@ -40,7 +40,7 @@ Reactor 里有四个经典角色：
 
 整个程序的结构只有一条主线：
 
-```
+```plaintext
 epoll_wait 返回就绪事件
       │
 EventLoop 取出就绪的 Channel
@@ -521,7 +521,7 @@ void EventLoop::doPendingFunctors()
 - `readIndex` 到 `writeIndex` 之间是可读数据
 - `writeIndex` 之后是可写空间
 
-```
+```plaintext
    已读走   |    可读数据    |    可写空间
 ┌─────────┬───────────────┬──────────────┐
 │         │               │              │

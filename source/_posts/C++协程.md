@@ -1,7 +1,7 @@
 ---
 title: C++ 协程
-date: 2025-6-03
-update: 2026-7-10
+date: 2025-06-03
+updated: 2026-07-10
 cover: /images/posts/C++协程/cover.png
 categories: C++
 tags:
@@ -154,7 +154,7 @@ co_await std::suspend_never{};      // 协程不挂起
 
 # 从汇编角度看协程的实现
 
-```
+```asm
 main:
     sub rsp, 8
     call my_coroutine
@@ -169,7 +169,7 @@ main:
 ```
 
 当主函数调用 `my_coroutine()` 时，并不会直接执行业务逻辑，而是先初始化协程帧；然后依次调用 `promise_type` 的构造函数、`get_return_object()`、`initial_suspend()`，最后挂起协程，返回协程对象给主函数。
-```
+```asm
 my_coroutine:
     mov edi, 48                           ; 申请 48 字节空间用于存放「协程帧」
     call operator new                     ; 包括 promise、状态字、寄存器上下文等
@@ -196,7 +196,7 @@ my_coroutine:
 ```
 
 随后主函数调用 `Task::resume()`，恢复协程的执行，需要注意的是 `Task::resume()` 只是一个中转函数，用于检查协程的状态字是否合法，而真正的状态机路由函数是后面的 `my_coroutine_resume`：
-```
+```asm
 Task::resume:
     mov rbx, [rdi]                        ; 从 Task 结构体中读取指向协程帧的指针
     cmp rbx, 0                            ; 空指针检查
@@ -209,7 +209,7 @@ Task::resume:
 ```
 
 跳转到 `my_coroutine_resume` 后，协程会根据状态字跳转到对应的恢复点继续执行：
-```
+```asm
 my_coroutine_resume:
     mov eax, [rbx + 0]              ; 读取当前状态字
     cmp eax, 0                      ; 检查状态字是否为 0（0 代表协程刚开始执行）

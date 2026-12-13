@@ -406,7 +406,7 @@ fonts:
 
 ## 目录结构
 
-```
+```plaintext
 source/
 ├── _posts/
 │   ├── 2026-07-05-my-post.md

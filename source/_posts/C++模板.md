@@ -213,7 +213,7 @@ class Derived1 : public Base<Derived1> {};
 class Derived2 : public Base<Derived2> {};
 ```
 
-而在实际使用时，我们只使用`Derived1`，`Derived2`的对象，不会直接使用`Base<Derived1>`，`Base<Derived2>`类型定义对象。这就保证了当`static_cast`被执行的时候，基类`Base<DerivedX>`的指针一定指向一个子类DerivedX的对象，因此转换是安全的。
+而在实际使用时，我们只使用`Derived1`，`Derived2`的对象，不会直接使用`Base<Derived1>`，`Base<Derived2>`类型定义对象。这就保证了当`static_cast`被执行的时候，基类`Base<DerivedX>`的指针一定指向一个子类 DerivedX 的对象，因此转换是安全的。
 
 代码示例：
 ```cpp
@@ -259,7 +259,7 @@ int main() {
 
 有时会遇到某个输入可同时匹配多个模板，从而导致编译失败的情况，这时可以利用 SFINAE 机制来解决。
 
-==核心理念：替换失败不是错误==
+核心理念：==替换失败不是错误==
 
 编译器在尝试推导模板参数时，发现某个参数不存在，就会发生“替换失败”：
 - 如果发生在**函数体内**，会导致编译失败（硬错误）

@@ -1,10 +1,17 @@
 ---
 title: Powershell 更新通知加载失败导致的崩溃
 date: 2026-10-20
+updated: 2026-10-20
 categories: 
   - 杂谈
 tags:
   - Powershell
+  - 崩溃
+  - 编码
+---
+
+PowerShell 7.6.6 启动时会直接闪退，报错指向一行负数宽度的字符串填充。定位下来，是更新通知里对行长度的假设在简体中文环境下不成立。
+
 ---
 
 # Powershell 启动时崩溃
@@ -27,6 +34,6 @@ tags:
 
 在官方彻底修复这个 Bug 之前，为了能够正常启动 PowerShell，建议暂时禁用更新通知功能。
 
-可以直接在 Windows PowerShell 中执行命令来禁用 PowerShell 7 的更新通知:
+可以直接在 Windows PowerShell 中执行命令来禁用 PowerShell 7 的更新通知：
 
 {% image src=/images/posts/Powershell更新通知加载失败导致的崩溃/2.png %}
