@@ -14,7 +14,7 @@ tags:
 
 ---
 
-# 1. `std::unique_ptr`
+# 1. std::unique_ptr
 ## 1.1 定义
 
 任何对象一旦绑定了 `unique_ptr` 之后，就不能再被其他指针同时绑定；不允许拷贝，只能被移动。
@@ -57,7 +57,7 @@ std::unique_ptr<FILE, decltype(deleter)> file2(fopen("test.txt", "r"), deleter);
 
 ---
 
-# 2. `std::shared_ptr`
+# 2. std::shared_ptr
 
 ## 2.1 定义
 
@@ -153,7 +153,7 @@ auto ptr = std::shared_ptr<Resource>(
 
 ---
 
-# 3. `std::weak_ptr`
+# 3. std::weak_ptr
 
 ## 3.1 定义
 
@@ -202,7 +202,7 @@ int main() {
 }
 ```
 
-## 3.3 访问 `weak_ptr` 指向的对象
+## 3.3 访问 weak_ptr 指向的对象
 
 `weak_ptr` 不能直接解引用，需要通过 `lock()` 方法转换为 `shared_ptr`，并检查对象是否仍然存在。
 
@@ -236,7 +236,7 @@ int main() {
 
 ---
 
-# 4. `enable_shared_from_this`
+# 4. enable_shared_from_this
 
 `enable_shared_from_this` 是一个模板类，可以被任意类型继承，使得可以安全获取指向自身的智能指针。
 

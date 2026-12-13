@@ -43,7 +43,7 @@ using FuncPtr = int(*)(double, double);
 FuncPtr fp;
 ```
 
-## `std::function`
+## std::function
 
 `std::function` 是一个模板类，其模板参数是函数签名。
 例如，存储一个返回 `int` 的无参函数，可以这样定义：
@@ -58,7 +58,7 @@ std::function<int()> myFunction;
 - 函数指针
 - 函数对象（仿函数）
 
-## `std::bind`
+## std::bind
 
 `std::bind` 用于将一个可调用对象与一些参数进行绑定，并返回一个新的可调用对象。
 ```cpp

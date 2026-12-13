@@ -135,6 +135,7 @@ for (const file of FILES) {
       else prevLevel = level;
       if (/^#{1,2}\s+\d+[.、]/.test(line)) numberedHeading = true;
       if (HEADING_CLICHE.test(text)) warn(ln, `标题含套话: ${text}`);
+      if (text.includes('`')) warn(ln, `标题含反引号，应去掉代码标记: ${text}`);
     } else if (line.trim() === '---' && !seenH1) {
       firstHrAfterIntro = true;
     }

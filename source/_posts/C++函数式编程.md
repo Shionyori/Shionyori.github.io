@@ -51,7 +51,7 @@ int add(int a, int b) { return a + b; }
 double add(int a, int b) { return a + b; } // 函数重定义：签名都是 add(int,int)
 ```
 
-# 2. `Lambda` 表达式
+# 2. Lambda 表达式
 
 Lambda 表达式，也可以叫做**匿名函数**，形如 `[捕获区间](参数列表)->返回类型{函数体}`。
 - 如果参数列表为空，可以省略 `()`
@@ -64,7 +64,7 @@ Lambda 表达式，也可以叫做**匿名函数**，形如 `[捕获区间](参�
 - `[=, &x]`：按引用捕获 `x`，其他外部变量按值捕获
 - `[&, x]`：按值捕获 `x`，其他外部变量按引用捕获
 
-# 3. `std::function`
+# 3. std::function
 
 函数包装器，可以用于储存函数，从而避免直接使用函数指针。
 - 使用 `std::function<T>` 模板时需要指定**函数类型**（如 `int(int, int)`）
@@ -79,7 +79,7 @@ function<int(int, int)> f2 = Multiply(); // 存储仿函数
 function<int(int, int)> f3 = [](int a, int b) { return a - b; }; // 存储 Lambda 表达式
 ```
 
-# 4. `bind()`
+# 4. bind()
 用于固定一个可调用对象的部分参数，从而创建一个新的可调用对象。
 1. 对于一般函数而言：
 ```cpp
