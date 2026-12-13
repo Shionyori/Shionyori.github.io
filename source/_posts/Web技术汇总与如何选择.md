@@ -2,6 +2,16 @@
 title: Web 技术汇总与如何选择
 date: 2026-12-13
 updated: 2026-12-13
+cover: /images/posts/Web技术汇总与如何选择/cover.png
+categories: 杂谈
+tags:
+  - Web
+  - 前端
+  - 后端
+  - 数据库
+  - 中间件
+  - 部署
+  - 技术选型
 ---
 
 本文用于梳理 Web 都有哪些可选的技术方案，顺便理清楚一个完整的 Web 服务的开发部署流程。

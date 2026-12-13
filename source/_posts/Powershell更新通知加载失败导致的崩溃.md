@@ -2,6 +2,7 @@
 title: Powershell 更新通知加载失败导致的崩溃
 date: 2026-10-20
 updated: 2026-10-20
+cover: /images/posts/Powershell更新通知加载失败导致的崩溃/cover.png
 categories: 
   - 杂谈
 tags:
