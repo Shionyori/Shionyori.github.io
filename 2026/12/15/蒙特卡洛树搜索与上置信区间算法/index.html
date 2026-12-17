@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>蒙特卡洛树搜索与上置信区间算法 - Shionyori&#39;s Blog</title>
+
+
+<meta name="description" content="Gorgeous blooming flowers will eventually elegantly scattered.">
+
+
+<meta property="og:title" content="蒙特卡洛树搜索与上置信区间算法">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shionyori.github.io/2026/12/15/蒙特卡洛树搜索与上置信区间算法/">
+<meta property="og:site_name" content="Shionyori&#39;s Blog">
+
+
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="蒙特卡洛树搜索与上置信区间算法">
+
+
+<link rel="canonical" href="https://shionyori.github.io/2026/12/15/蒙特卡洛树搜索与上置信区间算法/">
+
+
+<link rel="alternate" href="/atom.xml" type="application/atom+xml" title="Shionyori&#39;s Blog">
+
+<link rel="alternate" href="/rss2.xml" type="application/rss+xml" title="Shionyori&#39;s Blog">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "name": "蒙特卡洛树搜索与上置信区间算法",
+  "url": "https://shionyori.github.io/2026/12/15/蒙特卡洛树搜索与上置信区间算法/",
+  "datePublished": "2026-12-16T00:00:00+08:00",
+  "author": { "@type": "Person", "name": "Shionyori" }
+  
+}
+</script>
+
+<meta name="theme-color" content="#6b7eb5">
+<link rel="icon" type="image/png" href="/images/shion/favicon.png">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+
+
+
+<link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin>
+
+<link rel="stylesheet" href="https://fontsapi.zeoseven.com/292/main/result.css" referrerpolicy="no-referrer">
+
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/medium-zoom@1/dist/medium-zoom.min.js"></script>
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0/dist/katex.min.css">
+
+
+<script>
+  (function() {
+    // Entrance pass marker — keeps scroll anchoring off while the cards float
+    // in (see _animation.scss); animations.ts removes it once they settle.
+    document.documentElement.classList.add('entrance-phase');
+    var mode = 'auto';
+    var saved = localStorage.getItem('shion-theme');
+    if (saved) { mode = saved; }
+    else if (mode === 'auto') {
+      mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    if (mode === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+    (function() {
+      var fonts = {"heading":"'LXGW WenKai', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif","body":"'LXGW WenKai', 'Noto Sans SC', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif","reading":"'LXGW WenKai', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif","code":"'CaskaydiaMono NF', 'CaskaydiaMono Nerd Font', 'Cascadia Mono', 'Cascadia Code', Consolas, monospace","size_root":"15px","external_css":"https://fontsapi.zeoseven.com/292/main/result.css"};
+      var legacySize = '';
+      var sizeRoot = fonts.size_root || legacySize;
+
+      if (fonts.heading) {
+        document.documentElement.style.setProperty('--font-heading', fonts.heading);
+      }
+      if (fonts.body) {
+        document.documentElement.style.setProperty('--font-body', fonts.body);
+      }
+      if (fonts.reading) {
+        document.documentElement.style.setProperty('--font-reading', fonts.reading);
+      }
+      if (fonts.code) {
+        document.documentElement.style.setProperty('--font-code', fonts.code);
+      }
+      if (sizeRoot) {
+        document.documentElement.style.setProperty('--font-size-root', sizeRoot);
+      }
+    })();
+  })();
+</script>
+
+
+<noscript>
+  <style>
+    .sidebar-inner,
+    .content-card,
+    .post,
+    .page,
+    .archive-item,
+    .category-item,
+    .pagination,
+    .comments,
+    .not-found-content,
+    .widget,
+    .tag-cloud-item,
+    .post-card-wrapper,
+    .post-content,
+    .post-tags-footer,
+    .post-share,
+    .post-copyright,
+    .post-nav {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  </style>
+</noscript>
+
+  <script>
+    window.__shionConfig = {
+      comments: {"enable":false,"type":"waline","lazy":true,"placeholder":"","waline":{"serverURL":"","lang":"auto"},"giscus":{"repo":"","repo_id":"","category":"","category_id":"","mapping":"pathname","strict":false,"reactions_enabled":"1","emit_metadata":"0","input_position":"top","lang":"auto"},"disqus":{"shortname":""},"twikoo":{"envId":""},"valine":{"appId":"","appKey":""},"gitalk":{"clientID":"","clientSecret":"","repo":"","owner":"","admin":[]},"utterances":{"repo":"","issue_term":"pathname"}},
+      katexCDN: 'https://cdn.jsdelivr.net/npm/katex@0',
+      katexDelimiters: [{"left":"$$","right":"$$","display":true},{"left":"$","right":"$","display":false}]
+    };
+  </script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+  <header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="/">
+      
+        <span class="logo-text">Shionyori&#39;s Blog</span>
+      
+    </a>
+
+    
+    <nav class="site-nav" id="site-nav">
+      
+        <a class="nav-item" href="/">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.30)"><path d="M3.6 10.3 12 3.6l8.4 6.7V20a1 1 0 0 1-1 1h-4.7v-6.2H9.3V21H4.6a1 1 0 0 1-1-1z"/></g></svg></span>
+          <span class="nav-text">首页</span>
+        </a>
+      
+        <a class="nav-item" href="/archives/">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.50)"><rect x="3" y="4" width="18" height="4.2" rx="1"/><path d="M5.2 8.2V20a1 1 0 0 0 1 1h11.6a1 1 0 0 0 1-1V8.2"/><path d="M9.8 12.4h4.4"/></g></svg></span>
+          <span class="nav-text">归档</span>
+        </a>
+      
+        <a class="nav-item" href="/tags/">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.15)"><path d="M20.6 13.2 13.2 20.6a1.8 1.8 0 0 1-2.5 0l-7.3-7.3a1.8 1.8 0 0 1-.5-1.3V5a1.8 1.8 0 0 1 1.8-1.8h7a1.8 1.8 0 0 1 1.3.5l7.6 7.6a1.8 1.8 0 0 1 0 2.5z"/><circle cx="7.6" cy="7.6" r="1.1"/></g></svg></span>
+          <span class="nav-text">标签</span>
+        </a>
+      
+        <a class="nav-item" href="/categories/">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.70)"><path d="M3.4 7.4a1.8 1.8 0 0 1 1.8-1.8h3.9l1.8 2h7.9a1.8 1.8 0 0 1 1.8 1.8v8.6a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8z"/></g></svg></span>
+          <span class="nav-text">分类</span>
+        </a>
+      
+        <a class="nav-item" href="/friends/">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.50)"><circle cx="9.2" cy="8.2" r="3.2"/><path d="M2.8 20a6.4 6.4 0 0 1 12.8 0"/><path d="M16.4 5.4a3.2 3.2 0 0 1 0 5.6"/><path d="M17.8 14.4a6.4 6.4 0 0 1 3.4 5.6"/></g></svg></span>
+          <span class="nav-text">友链</span>
+        </a>
+      
+        <a class="nav-item" href="/about/">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 0.00)"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><path d="M12 7.9h.01"/></g></svg></span>
+          <span class="nav-text">关于</span>
+        </a>
+      
+    </nav>
+
+    
+    <div class="header-actions">
+      
+      <a class="btn-icon header-rss" href="/atom.xml" aria-label="RSS" title="RSS">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 11a9 9 0 0 1 9 9"/>
+          <path d="M4 4a16 16 0 0 1 16 16"/>
+          <circle cx="5" cy="19" r="1"/>
+        </svg>
+      </a>
+      
+
+      <button class="btn-icon search-toggle" id="search-toggle" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+        </svg>
+      </button>
+
+      <button class="btn-icon theme-toggle" id="theme-toggle" aria-label="深色模式">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <button class="btn-icon sidebar-toggle" id="sidebar-toggle" aria-label="sidebar_toggle">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+
+  
+<div class="reading-progress" id="reading-progress">
+  <div class="reading-progress-bar" id="reading-progress-bar"></div>
+</div>
+
+
+
+<div id="pjax-container">
+  
+
+  
+  
+  
+  <div class="page-bg">
+    <img src="/images/posts/%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2%E4%B8%8E%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95/cover.png" alt="">
+  </div>
+  
+  
+
+  
+  
+  <div class="hero-zone">
+  
+  
+  <section class="page-hero">
+    <h1 class="hero-title">蒙特卡洛树搜索与上置信区间算法</h1>
+    <div class="hero-subtitle">
+      <div class="post-meta">
+    
+    <time class="post-date" datetime="2026-12-16T00:00:00+08:00">
+      2026-12-16
+    </time>
+    
+
+    
+    <time class="post-updated" datetime="2026-12-16T00:00:00+08:00">
+      更新于 2026-12-16
+    </time>
+    
+
+    
+    <span class="post-word-count">1397 字</span>
+    
+
+    
+    <span class="post-reading-time">约 6 分钟</span>
+    
+
+    
+    <span class="post-visits" data-busuanzi>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="post-visits-label">浏览</span>
+      <span id="busuanzi_value_page_pv" data-busuanzi-value>-</span>
+    </span>
+    
+
+    
+    <span class="post-categories">
+      
+        <a class="category-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </span>
+    
+
+</div>
+
+    </div>
+    
+    <div class="hero-tags">
+      
+        <a class="tag-link" href="/tags/%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2/">蒙特卡洛树搜索</a>
+      
+        <a class="tag-link" href="/tags/%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95/">上置信区间算法</a>
+      
+        <a class="tag-link" href="/tags/MCTS/">MCTS</a>
+      
+        <a class="tag-link" href="/tags/UCT/">UCT</a>
+      
+    </div>
+    
+  </section>
+  
+  
+  </div>
+  
+
+  
+<div class="container">
+    <div class="content-wrapper">
+      
+      
+<aside class="site-sidebar sidebar-post" id="site-sidebar" data-position="left">
+
+  
+  <div class="sidebar-drawer-header">
+    <span class="sidebar-drawer-title">Shionyori&#39;s Blog</span>
+    <button class="sidebar-drawer-close" type="button" id="sidebar-drawer-close" aria-label="关闭">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  
+  
+
+  <div class="sidebar-sticky-group">
+    
+    <section class="sidebar-card sidebar-music">
+      
+<div class="music-player" data-playlist='[{"name":"奏穹のラプソディア (狂想曲)","artist":"瑶山百霊","url":"/music/瑶山百霊 - 奏穹のラプソディア (狂想曲).ogg","cover":"/music/covers/soukyuu-no-rhapsody.jpg"},{"name":"Graveyard Memory","artist":"GET IN THE RING","url":"/music/GET IN THE RING - Graveyard Memory.ogg","cover":"/music/covers/graveyard-memory.jpg"},{"name":"ポラリス (北极星)","artist":"GET IN THE RING","url":"/music/GET IN THE RING - ポラリス (北极星).ogg","cover":"/music/covers/polaris.jpg"},{"name":"その唄の名は…","artist":"yukina / GET IN THE RING","url":"/music/yukina _ GET IN THE RING - その唄の名は….ogg","cover":"/music/covers/sono-uta-no-na-wa.jpg"},{"name":"over the moon","artist":"Forest306","url":"/music/Forest306 - over the moon.ogg","cover":"/music/covers/over-the-moon.jpg"},{"name":"21時の探しモノ (21时寻找的东西)","artist":"minimum electric design","url":"/music/minimum electric design - 21時の探しモノ (21时寻找的东西).ogg","cover":"/music/covers/21ji-no-sagashimono.jpg"},{"name":"Freak Report 01 ~他愛も無い二人の博物誌~","artist":"凛","url":"/music/凛 - Freak Report 01 ~他愛も無い二人の博物誌~.ogg","cover":"/music/covers/freak-report-01.jpg"},{"name":"かぜのいろ (カゼノイロ)","artist":"森羅万象","url":"/music/森羅万象 - かぜのいろ (カゼノイロ).ogg","cover":"/music/covers/kaze-no-iro.jpg"},{"name":"Onisan Dochira!","artist":"狐の工作室","url":"/music/狐の工作室 - Onisan Dochira!.ogg","cover":"/music/covers/onisan-dochira.jpg"},{"name":"Skip in the byway","artist":"神乃木製作所","url":"/music/神乃木製作所 - Skip in the byway.ogg","cover":"/music/covers/skip-in-the-byway.jpg"}]'>
+  
+  <div class="music-body">
+    <div class="music-cover">
+      
+      
+      <img src="/music/covers/soukyuu-no-rhapsody.jpg" alt="cover" class="music-cover-img" onerror="if(!this.dataset.failed){this.dataset.failed='1';this.src='/images/shion/404.png'}">
+      
+    </div>
+    <div class="music-info">
+      <div class="music-title-row">
+        <span class="music-title">奏穹のラプソディア (狂想曲)</span>
+        <span class="music-counter">1 / 10</span>
+      </div>
+      <span class="music-artist">瑶山百霊</span>
+      <div class="music-progress">
+        <div class="music-progress-bar">
+          <div class="music-progress-fill"></div>
+        </div>
+        <div class="music-time">
+          <span class="music-time-current">0:00</span>
+          <span class="music-time-total">0:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="music-controls">
+    <button class="music-btn music-btn-mode" aria-label="Play mode" data-mode="sequential" title="Sequential">
+      <svg class="music-mode-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+    <button class="music-btn music-btn-prev" aria-label="Previous track">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+    </button>
+    <button class="music-btn music-btn-play" aria-label="Play">
+      <svg class="music-icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <svg class="music-icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="6" height="16"/><rect x="14" y="4" width="6" height="16"/></svg>
+    </button>
+    <button class="music-btn music-btn-next" aria-label="Next track">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+    </button>
+    <button class="music-btn music-btn-list" aria-label="Playlist">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="music-playlist">
+    
+    <button class="music-playlist-item active" data-index="0">
+      <span class="music-playlist-name">奏穹のラプソディア (狂想曲)</span>
+      <span class="music-playlist-artist">瑶山百霊</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="1">
+      <span class="music-playlist-name">Graveyard Memory</span>
+      <span class="music-playlist-artist">GET IN THE RING</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="2">
+      <span class="music-playlist-name">ポラリス (北极星)</span>
+      <span class="music-playlist-artist">GET IN THE RING</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="3">
+      <span class="music-playlist-name">その唄の名は…</span>
+      <span class="music-playlist-artist">yukina / GET IN THE RING</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="4">
+      <span class="music-playlist-name">over the moon</span>
+      <span class="music-playlist-artist">Forest306</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="5">
+      <span class="music-playlist-name">21時の探しモノ (21时寻找的东西)</span>
+      <span class="music-playlist-artist">minimum electric design</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="6">
+      <span class="music-playlist-name">Freak Report 01 ~他愛も無い二人の博物誌~</span>
+      <span class="music-playlist-artist">凛</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="7">
+      <span class="music-playlist-name">かぜのいろ (カゼノイロ)</span>
+      <span class="music-playlist-artist">森羅万象</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="8">
+      <span class="music-playlist-name">Onisan Dochira!</span>
+      <span class="music-playlist-artist">狐の工作室</span>
+    </button>
+    
+    <button class="music-playlist-item" data-index="9">
+      <span class="music-playlist-name">Skip in the byway</span>
+      <span class="music-playlist-artist">神乃木製作所</span>
+    </button>
+    
+  </div>
+  
+</div>
+
+    </section>
+    
+
+    <section class="sidebar-card sidebar-toc">
+      <div class="sidebar-toc-header">
+        <a class="sidebar-back-home" href="/" title="首页">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </a>
+        <span class="sidebar-toc-label">蒙特卡洛树搜索与上置信区间算法</span>
+      </div>
+      <div class="sidebar-scroll">
+      
+      
+      <nav class="sidebar-toc">
+        <ol class="toc-list"><li class="toc-list-item toc-list-level-1"><a class="toc-list-link" href="#%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%90%9C%E7%B4%A2%E6%A0%91%EF%BC%88MCTS%EF%BC%89"><span class="toc-list-text">蒙特卡洛搜索树（MCTS）</span></a><ol class="toc-list-child"><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E9%80%89%E6%8B%A9"><span class="toc-list-text">选择</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E6%89%A9%E5%B1%95"><span class="toc-list-text">扩展</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E6%A8%A1%E6%8B%9F"><span class="toc-list-text">模拟</span></a></li><li class="toc-list-item toc-list-level-2"><a class="toc-list-link" href="#%E5%9B%9E%E6%BA%AF"><span class="toc-list-text">回溯</span></a></li></ol></li><li class="toc-list-item toc-list-level-1"><a class="toc-list-link" href="#%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95%EF%BC%88UCT%EF%BC%89"><span class="toc-list-text">上置信区间算法（UCT）</span></a></li></ol>
+      </nav>
+      
+      </div>
+    </section>
+  </div>
+
+  
+</aside>
+
+      
+
+      <main class="site-main">
+        <article class="post">
+
+  <div class="post-content">
+    
+  
+  
+  
+
+
+    <p>最近小组作业上做的是一个简单的围棋 AI，于是顺便记录一下关键的算法原理。</p>
+<hr>
+<h1 id="蒙特卡洛搜索树（MCTS）"><a href="#蒙特卡洛搜索树（MCTS）" class="headerlink" title="蒙特卡洛搜索树（MCTS）"></a>蒙特卡洛搜索树（MCTS）</h1><p>博弈树这个概念并不陌生，简单理解就是将一局游戏的所有可能的局面全部枚举一遍所形成的树。但是蒙特卡洛搜索树并不是完整的博弈树。完整博弈树的节点数量往往非常庞大，计算机无法全部存储并运算。MCTS 的核心思路是用频率代替概率。原本我们想要得知某个决策的胜率，需要枚举出该决策后的所有节点。而 MCTS 只是通过模拟获取一个近似的结果（例如，胜 &#x2F; 负），然后用这个结果向上回溯，更新同一路径上的每个节点的获胜频率。经过多次重复，从而使得这个频率不断接近实际的胜率。</p>
+<p>为了方便理解，我们可以将完整博弈树的所有节点看作虚节点，构建蒙特卡洛搜索树的过程就是将虚节点替换为实节点的过程。需要注意的是，这些的虚节点实际的含义是对应实节点还未尝试的合法决策（也就是下面的 <code>untried</code> 列表）。</p>
+<p>MCTS 的流程分为四个部分：</p>
+<ul>
+<li>选择：每次都从根节点开始，如果当前节点没有虚子节点且有实子节点，就一层层按策略查找向下查找</li>
+<li>扩展：将被选择的节点的任意一个虚子节点替换为实子节点</li>
+<li>模拟：按某种策略（如最常见的随机模拟）一直走到终局，</li>
+<li>回溯：将模拟结果沿路径往回更新</li>
+</ul>
+<h2 id="选择"><a href="#选择" class="headerlink" title="选择"></a>选择</h2><p>从根节点开始，一开始根节点肯定存在未尝试过的合法策略（<code>untried</code> 不为空），所以不会进入选择流程，直接进入扩展阶段。当根节点的所有 <code>untried</code> 项都被扩展过了，就会从它的子节点中选择一个节点，作为下一步扩展的对象。选择策略采用的就是上置信区间算法（UCT），每次选择 UCT 值最大的子节点。如果被选择的节点也不满足（没有虚子节点且有实子节点），就会再从它的子节点中选择，如此循环。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs python">node = root<br><span class="hljs-keyword">while</span> <span class="hljs-keyword">not</span> node.untried <span class="hljs-keyword">and</span> node.children:<br>            node = uct_select(node, c)<br></code></pre></td></tr></table></figure>
+
+<h2 id="扩展"><a href="#扩展" class="headerlink" title="扩展"></a>扩展</h2><p>将上一步被选中的节点的任意一个 <code>untried</code> 项扩展为实子节点，也就是直接按顺序从中取出一项，并为选中节点构造一个新的 <code>children</code>。 </p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">if</span> node.untried:<br>    move = node.untried.pop()<br>    prior = move_prior(node.board, move)<br>    child_board = node.board.copy()<br>    child_board.play(move)<br>    child = Node(child_board, move, node, prior)<br>    node.children.append(child)<br>    node = child<br></code></pre></td></tr></table></figure>
+
+<h2 id="模拟"><a href="#模拟" class="headerlink" title="模拟"></a>模拟</h2><p>随机模拟：这里进行了适当优化，在随机的基础上增加了捕获棋子优先的策略。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">rollout</span>(<span class="hljs-params">board, max_moves=<span class="hljs-number">160</span></span>):<br>    b = board.copy()<br>    start = b.move_count<br>    <span class="hljs-keyword">while</span> <span class="hljs-keyword">not</span> b.is_over() <span class="hljs-keyword">and</span> b.move_count - start &lt; max_moves:<br>        <span class="hljs-keyword">if</span> random.random() &lt; <span class="hljs-number">0.7</span>:<br>            caps = [p <span class="hljs-keyword">for</span> p <span class="hljs-keyword">in</span> capture_points(b) <span class="hljs-keyword">if</span> b.is_legal(p)]<br>            <span class="hljs-keyword">if</span> caps:<br>                b.play(random.choice(caps))<br>                <span class="hljs-keyword">continue</span><br>        moves = [m <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> b.legal_moves() <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> b.is_eye_like(m, b.to_move)]<br>        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> moves:<br>            b.pass_turn()<br>            <span class="hljs-keyword">continue</span><br>        b.play(random.choice(moves))<br>    black, white, diff = b.score()<br>    <span class="hljs-keyword">if</span> diff &gt; <span class="hljs-number">0</span>:<br>        <span class="hljs-keyword">return</span> BLACK, diff<br>    <span class="hljs-keyword">if</span> diff &lt; <span class="hljs-number">0</span>:<br>        <span class="hljs-keyword">return</span> WHITE, diff<br>    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>, diff<br></code></pre></td></tr></table></figure>
+
+<p>静态评估：直接根据棋盘的状态计算胜率和目差，相较于随机模拟，它的速度更快，但准确率较低。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">board</span>):<br>    black = <span class="hljs-built_in">sum</span>(<span class="hljs-number">1</span> <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> board.cells <span class="hljs-keyword">if</span> v == BLACK)<br>    white = <span class="hljs-built_in">sum</span>(<span class="hljs-number">1</span> <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> board.cells <span class="hljs-keyword">if</span> v == WHITE)<br>    score = (black - white) + (board.captured[BLACK] - board.captured[WHITE]) - board._komi<br><br>    db = _dist_map(board, BLACK)<br>    dw = _dist_map(board, WHITE)<br>    <span class="hljs-keyword">for</span> p, v <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(board.cells):<br>        <span class="hljs-keyword">if</span> v != EMPTY:<br>            <span class="hljs-keyword">continue</span><br>        a, b = db[p], dw[p]<br>        <span class="hljs-keyword">if</span> a &gt;= INF <span class="hljs-keyword">or</span> b &gt;= INF:<br>            <span class="hljs-keyword">continue</span><br>        score += <span class="hljs-number">0.5</span> * (math.exp(-a / <span class="hljs-number">3.0</span>) - math.exp(-b / <span class="hljs-number">3.0</span>))<br><br>    winrate = <span class="hljs-number">1.0</span> / (<span class="hljs-number">1.0</span> + math.exp(-(score + board._komi) / <span class="hljs-number">3.0</span>))<br>    <span class="hljs-keyword">return</span> winrate, score<br></code></pre></td></tr></table></figure>
+
+<h2 id="回溯"><a href="#回溯" class="headerlink" title="回溯"></a>回溯</h2><p>在模拟结束后，将模拟结果沿路径往回更新。每个节点都记录了访问次数和分数，在不断更新中，基于节点的访问次数和分数计算的胜率会逐渐趋于实际值。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">backprop</span>(<span class="hljs-params">node, value_black, score_black</span>):<br>    <span class="hljs-keyword">while</span> node <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:<br>        node.visits += <span class="hljs-number">1</span><br>        node.score_sum += score_black<br>        <span class="hljs-keyword">if</span> node.parent <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:<br>            mover = <span class="hljs-number">3</span> - node.board.to_move<br>            node.value += value_black <span class="hljs-keyword">if</span> mover == BLACK <span class="hljs-keyword">else</span> <span class="hljs-number">1.0</span> - value_black<br>        node = node.parent<br></code></pre></td></tr></table></figure>
+
+
+<h1 id="上置信区间算法（UCT）"><a href="#上置信区间算法（UCT）" class="headerlink" title="上置信区间算法（UCT）"></a>上置信区间算法（UCT）</h1><p>在 MCTS 中，如果我们只根据胜场与总场次的比值来选择子节点，可能会导致某些节点被过度探索，而其他潜在的高价值节点被忽略。为了解决这个问题，上置信区间算法引入了一个探索项，如果节点的访问次数越少，它就越大，UCT值也就越大，从而影响选择策略，使得算法在搜索过程中既能充分利用已知的高价值节点，又能探索潜在的高价值节点。</p>
+<p>UCT 值的计算公式如下：</p>
+<p>$$<br>UCT &#x3D; \frac{Q(s,a)}{N(s,a)} + c \cdot \sqrt{\frac{\ln N(s)}{N(s,a)}}<br>$$</p>
+<p>各个参数含义如下：</p>
+<ul>
+<li>$Q(s,a)$ 是从状态 $s$ 执行动作 $a$ 后获得的累计奖励</li>
+<li>$N(s,a)$ 是从状态 $s$ 执行动作 $a$ 的次数</li>
+<li>$N(s)$ 是从状态 $s$ 出发的总访问次数</li>
+<li>$c$ 是探索参数，通常设为 $\sqrt{2}$</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">uct_select</span>(<span class="hljs-params">node, c</span>):<br>    log_n = math.log(node.visits)<br>    best, best_score = <span class="hljs-literal">None</span>, -<span class="hljs-number">1e9</span><br>    <span class="hljs-keyword">for</span> ch <span class="hljs-keyword">in</span> node.children:<br>        <span class="hljs-keyword">if</span> ch.visits == <span class="hljs-number">0</span>:<br>            <span class="hljs-keyword">return</span> ch<br>        explore = c * ch.prior * math.sqrt(log_n) / (<span class="hljs-number">1</span> + ch.visits)<br>        s = ch.value / ch.visits + explore<br>        <span class="hljs-keyword">if</span> s &gt; best_score:<br>            best_score, best = s, ch<br>    <span class="hljs-keyword">return</span> best<br></code></pre></td></tr></table></figure>
+  </div>
+
+  
+  <div class="post-copyright">
+    <p><strong>Shionyori</strong></p>
+    <p>/2026/12/15/%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2%E4%B8%8E%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95/</p>
+    <p>&amp;copy; 2026 Shionyori. 保留所有权利。</p>
+  </div>
+  
+
+  <footer class="post-footer">
+    
+    <div class="post-tags-footer">
+      
+        <a class="tag-link" href="/tags/%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2/">蒙特卡洛树搜索</a>
+      
+        <a class="tag-link" href="/tags/%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95/">上置信区间算法</a>
+      
+        <a class="tag-link" href="/tags/MCTS/">MCTS</a>
+      
+        <a class="tag-link" href="/tags/UCT/">UCT</a>
+      
+    </div>
+    
+
+    
+<div class="post-share">
+  <div class="share-buttons">
+    
+    
+    
+
+    
+    <a class="share-btn share-twitter" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fshionyori.github.io%2F2026%2F12%2F15%2F%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2%E4%B8%8E%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95%2F&text=%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2%E4%B8%8E%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95" target="_blank" rel="noopener" aria-label="分享到 Twitter">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    
+
+    
+    <a class="share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fshionyori.github.io%2F2026%2F12%2F15%2F%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2%E4%B8%8E%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95%2F" target="_blank" rel="noopener" aria-label="分享到 Facebook">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+    
+
+    
+    <a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fshionyori.github.io%2F2026%2F12%2F15%2F%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A0%91%E6%90%9C%E7%B4%A2%E4%B8%8E%E4%B8%8A%E7%BD%AE%E4%BF%A1%E5%8C%BA%E9%97%B4%E7%AE%97%E6%B3%95%2F" target="_blank" rel="noopener" aria-label="分享到 LinkedIn">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </a>
+    
+
+    
+    <button class="share-btn share-copy" aria-label="复制链接" data-url="https://shionyori.github.io/2026/12/15/蒙特卡洛树搜索与上置信区间算法/">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+    
+  </div>
+</div>
+
+
+  </footer>
+</article>
+
+
+
+<nav class="post-nav">
+  
+    <span class="post-nav-item post-nav-placeholder"></span>
+  
+  
+    <a class="post-nav-item post-nav-next has-cover" href="/2026/12/12/Web%E6%8A%80%E6%9C%AF%E6%B1%87%E6%80%BB%E4%B8%8E%E5%A6%82%E4%BD%95%E9%80%89%E6%8B%A9/" style='background-image: url(/images/posts/Web%E6%8A%80%E6%9C%AF%E6%B1%87%E6%80%BB%E4%B8%8E%E5%A6%82%E4%BD%95%E9%80%89%E6%8B%A9/cover.png)'>
+      <span class="nav-label">下一篇</span>
+      <span class="nav-title">Web 技术汇总与如何选择</span>
+    </a>
+  
+</nav>
+
+
+
+
+
+
+      </main>
+
+      
+    </div>
+  </div>
+</div>
+
+  <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+
+<nav class="mobile-nav" id="mobile-nav" aria-label="菜单">
+  <div class="mobile-nav-inner">
+    <div class="mobile-nav-header">
+      <span class="mobile-nav-title">菜单</span>
+      <button class="btn-icon mobile-nav-close" id="mobile-nav-close" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    
+    <ul class="mobile-nav-menu">
+      
+        
+        <li>
+          <a class="mobile-nav-link" href="/">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.30)"><path d="M3.6 10.3 12 3.6l8.4 6.7V20a1 1 0 0 1-1 1h-4.7v-6.2H9.3V21H4.6a1 1 0 0 1-1-1z"/></g></svg></span>
+            <span class="nav-text">首页</span>
+          </a>
+        </li>
+      
+        
+        <li>
+          <a class="mobile-nav-link" href="/archives/">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.50)"><rect x="3" y="4" width="18" height="4.2" rx="1"/><path d="M5.2 8.2V20a1 1 0 0 0 1 1h11.6a1 1 0 0 0 1-1V8.2"/><path d="M9.8 12.4h4.4"/></g></svg></span>
+            <span class="nav-text">归档</span>
+          </a>
+        </li>
+      
+        
+        <li>
+          <a class="mobile-nav-link" href="/tags/">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.15)"><path d="M20.6 13.2 13.2 20.6a1.8 1.8 0 0 1-2.5 0l-7.3-7.3a1.8 1.8 0 0 1-.5-1.3V5a1.8 1.8 0 0 1 1.8-1.8h7a1.8 1.8 0 0 1 1.3.5l7.6 7.6a1.8 1.8 0 0 1 0 2.5z"/><circle cx="7.6" cy="7.6" r="1.1"/></g></svg></span>
+            <span class="nav-text">标签</span>
+          </a>
+        </li>
+      
+        
+        <li>
+          <a class="mobile-nav-link" href="/categories/">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.70)"><path d="M3.4 7.4a1.8 1.8 0 0 1 1.8-1.8h3.9l1.8 2h7.9a1.8 1.8 0 0 1 1.8 1.8v8.6a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8z"/></g></svg></span>
+            <span class="nav-text">分类</span>
+          </a>
+        </li>
+      
+        
+        <li>
+          <a class="mobile-nav-link" href="/friends/">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -0.50)"><circle cx="9.2" cy="8.2" r="3.2"/><path d="M2.8 20a6.4 6.4 0 0 1 12.8 0"/><path d="M16.4 5.4a3.2 3.2 0 0 1 0 5.6"/><path d="M17.8 14.4a6.4 6.4 0 0 1 3.4 5.6"/></g></svg></span>
+            <span class="nav-text">友链</span>
+          </a>
+        </li>
+      
+        
+        <li>
+          <a class="mobile-nav-link" href="/about/">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 0.00)"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><path d="M12 7.9h.01"/></g></svg></span>
+            <span class="nav-text">关于</span>
+          </a>
+        </li>
+      
+    </ul>
+
+    
+    <div class="mobile-nav-social">
+      
+        <a class="social-icon" href="https://github.com/Shionyori" target="_blank" rel="noopener" aria-label="GitHub">
+          <span class="social-name">GitHub</span>
+        </a>
+      
+    </div>
+    
+  </div>
+</nav>
+
+  <footer class="site-footer">
+  <div class="footer-inner">
+    
+
+    <div class="footer-info">
+      <span class="copyright">
+        <span class="copyright-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.4 9.3a4 4 0 1 0 0 5.4"/></svg>
+        </span>
+        <span class="sr-only">Copyright</span>
+        2025 &ndash; 2026 Shionyori
+      </span>
+
+      
+    </div>
+
+    
+    <div class="footer-credits">
+      
+        <span class="powered-by">由 <a href="https://hexo.io/" target="_blank">Hexo</a> 驱动</span>
+      
+
+      
+        <span class="footer-sep" aria-hidden="true">|</span>
+      
+
+      
+        <span class="theme-by">主题 <a href="https://github.com/Shionyori/hexo-theme-shion" target="_blank" rel="noopener">Shion</a></span>
+      
+    </div>
+    
+
+    
+
+<div class="site-runtime" data-uptime data-since="2026-06-10T00:00:00.000Z" data-uptime-format="%s 天">
+  
+  <span class="site-runtime-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+  </span>
+  
+  
+  <span class="site-runtime-label">本站已运行</span>
+  
+  <span class="site-runtime-value" data-uptime-value>190 天</span>
+</div>
+
+
+
+    
+<div class="busuanzi" data-busuanzi>
+  
+  <span class="busuanzi-item">
+    <span class="busuanzi-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </span>
+    <span class="busuanzi-label">访客</span>
+    <span id="busuanzi_value_site_uv" data-busuanzi-value>-</span>
+  </span>
+  
+  
+  <span class="footer-sep" aria-hidden="true">|</span>
+  
+  
+  <span class="busuanzi-item">
+    <span class="busuanzi-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </span>
+    <span class="busuanzi-label">浏览</span>
+    <span id="busuanzi_value_site_pv" data-busuanzi-value>-</span>
+  </span>
+  
+</div>
+<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" data-busuanzi-script></script>
+
+
+  </div>
+</footer>
+
+
+
+  
+<div class="search-overlay" id="search-overlay"
+     data-index-url="/search.json"
+     data-i18n-found="关于「{query}」，找到了 {count} 条记录"
+     data-i18n-not-found="关于「{query}」，没有找到任何记录呢">
+  <div class="search-container">
+    <img class="search-decoration" src="/images/shion/search.png" alt="">
+    <div class="search-header">
+      <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" class="search-input" id="search-input" placeholder="输入关键词搜索..." autocomplete="off">
+      <button class="search-close" id="search-close" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="search-info" id="search-info"></div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+
+
+  
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0/dist/contrib/auto-render.min.js"></script>
+
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
