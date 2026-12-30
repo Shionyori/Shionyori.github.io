@@ -69,9 +69,9 @@ int main() {
 
 在 C++20 中，一个函数体内只要出现了以下三个关键字，它就会被编译器识别并编译为协程：
 
-- `co_await` <expr>：挂起当前协程
-- `co_yield` <expr>：挂起当前协程并产生一个值（常用于生成器 Generator）
-- `co_return` <expr>：从协程返回，并标志着协程体执行结束
+- `co_await` \<expr\>：挂起当前协程
+- `co_yield` \<expr\>：挂起当前协程并产生一个值（常用于生成器 Generator）
+- `co_return` \<expr\>：从协程返回，并标志着协程体执行结束
 
 ## 协程状态（协程帧）
 
