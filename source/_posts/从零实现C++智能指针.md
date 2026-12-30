@@ -20,6 +20,7 @@ tags:
 智能指针的本质是 裸指针 + RAII 对象封装，我们通过将裸指针封装成一个类对象，利用对象的 RAII 机制实现资源的自动释放。
 
 为了实现智能指针的资源自动管理，即 RAII 机制，我们需要严格按照 三五零法则 设计模板类，具体而言就是除了基本的构造函数以外，还需要自定义以下特殊成员函数：
+
 - 析构函数 `~T()`
 - 拷贝构造函数 `T(const T&)`
 - 拷贝赋值运算符 `T& operator=(const T&)`
@@ -29,12 +30,14 @@ tags:
 `unique_ptr` 的设计原则是一份资源的所有权只能同时被一个指针所拥有，所以需要禁用所有的拷贝操作，只允许移动操作。
 
 还需要提供智能指针的一些基本操作的函数：
+
 - 解引用
 - 返回指针
 - 释放智能指针
 - 重置所有权
 
 `unique_ptr` 代码示例：
+
 ```cpp
 #pragma once
 #include <cstddef>
@@ -100,15 +103,16 @@ private:
 
 {% note info %}
 其中，显式布尔运算符 `operator bool()` 是一种特殊的成员函数，用于将类对象显示转换为布尔值。
+
 ```cpp
     explicit operator bool() const
     {
         return ptr != nullptr;
     }
 ```
+
 有了它，我们才能正常使用类似于 `if(ptr)`、`!ptr` 的表达式。加上 `explicit` 禁止隐式转换，避免预料之外对象被转换为布尔值的情况。
 {% endnote %}
-
 
 `shared_ptr` 的设计原则是一份资源的所有权可以被多个指针共享。
 
@@ -119,6 +123,7 @@ private:
 `shared_ptr` 其余内容与 `unique_ptr` 类似，实现相应的函数即可。
 
 `shared_ptr` 代码示例：
+
 ```cpp
 template <typename T>
 class shared_ptr
@@ -219,6 +224,7 @@ private:
 我们将之前在 `shared_ptr` 定义的引用计数重新命名为强引用计数 `strong_count`，此外再添加一个属于 `weak_ptr` 的弱引用计数 `weak_count`。当弱引用计数归零时不会释放资源，只有当强引用计数归零时才会释放资源。弱引用计数的主要作用是决定控制块自身的生命周期。
 
 `strong_count == 0` -> 释放资源
+
 `strong_count == 0 && weak_count == 0` -> 释放控制块的内存
 
 引用计数以及内部指针统一由控制块 `control_block` 管理，共享同一份资源的 `shared_ptr` 通过保留 `control_block` 的指针，访问公共的控制块内容。所有公共内容都应该由控制块管理，这时引用计数就没必要像之前一样存指针，这里直接保留值类型即可。
@@ -241,11 +247,15 @@ public:
 `weak_ptr` 的设计理念是在某些可能导致循环引用的情况下代替 `shared_ptr` 而使用，但是 `weak_ptr` 并不能决定资源的生命周期，在必要时我们需要将其提升为 `shared_ptr`，反过来也是同理。所以我们需要提供二者相互转化的方法，即为 `shared_ptr` 和 `weak_ptr` 都加上使用彼此为参数的构造函数和赋值函数。 需要注意的是，在构造时它们需要访问彼此私有的 控制块指针，所以需要将它们设置互为友元。
 
 再提供一些外部接口：
+
 `lock()` 用于将 `weak_ptr` 提升为 `shared_ptr`。
+
 `use_count()` 返回 强引用计数
+
 `expired()` 判断资源是否被释放
 
 `weak_ptr` 代码示例：
+
 ```cpp
 template <typename T>
 class weak_ptr
@@ -364,6 +374,7 @@ public:
 ```
 
 `shared_ptr` 修改后的代码示例：
+
 ```cpp
 template <typename T>
 class shared_ptr
@@ -483,6 +494,7 @@ public:
 我们可以添加一个偏特化的模板，从而同时实现不同的解析运算符和析构函数。代码实现上基本与原模板一致，只需要对几个关键函数进行修改。
 
 `unique_ptr` 数组支持特化的代码示例：
+
 ```cpp
 template <typename T>
 class unique_ptr<T[]>
@@ -543,6 +555,7 @@ public:
 ```
 
 `shared_ptr` 数组支持特化的代码示例：
+
 ```cpp
 template <typename T>
 class shared_ptr<T[]>
@@ -646,9 +659,11 @@ public:
 # 4. 实现 make_unique / make_shared
 
 直接使用 `new` 来构造智能指针，一旦发生异常，容易导致内存泄漏。
+
 ```cpp
 std::unique_ptr<A>(new A())
 ```
+
 默认编译器从右向左执行，如果在 `new A()` 执行后发生异常，此时 `A` 对应内存已经被分配，但是`unique_ptr` 尚未被创建，从而导致这块内存无人负责释放。
 
 而 `make_unique` 将这一过程封装在一个函数内，只要函数内部发生异常，整个函数过程都会被回滚，从而避免了上述问题。
@@ -661,11 +676,12 @@ std::unique_ptr<A>(new A())
 SFINAE 机制在这里简单来说就是，当编译器尝试推导模板函数的类型参数时，若发现某个参数不存在，编译器并不会报错，而是直接将该模板函数从候选列表中移除。
 {% endnote %}
 
-`std::enable_if` 是一个类模板，可以传入一个条件表达式，它会根据这个表达式的布尔值决定类内是否存在 `type` 这个成员变量（具体原理就是当表达式值为真就选择包含 `type` 成员的特化版本的类模板）。我们可以将 `std::enable_if<std::is_array<T>::value, int>::type` 作为 `make_unique` 函数模板的类型参数之一，这样它就会根据条件 `std::is_array<T>` 决定 `type` 是否存在，进而因 SFINAE 机制影响编译器对模板函数的选择。 
+`std::enable_if` 是一个类模板，可以传入一个条件表达式，它会根据这个表达式的布尔值决定类内是否存在 `type` 这个成员变量（具体原理就是当表达式值为真就选择包含 `type` 成员的特化版本的类模板）。我们可以将 `std::enable_if<std::is_array<T>::value, int>::type` 作为 `make_unique` 函数模板的类型参数之一，这样它就会根据条件 `std::is_array<T>` 决定 `type` 是否存在，进而因 SFINAE 机制影响编译器对模板函数的选择。
 
 借助以上特性和方法，我们就可以做到自动选择模板函数的正确版本，且不会因为出现编译错误。
 
 `make_unique` 代码示例：
+
 ```cpp
 // make_unique - object
 template <typename T, typename... Args,
@@ -686,6 +702,7 @@ unique_ptr<T> make_unique(size_t size)
 ```
 
 `make_shared` 代码示例：
+
 ```cpp
 // make_shared - object
 template <typename T, typename... Args,
@@ -716,6 +733,7 @@ shared_ptr<T> make_shared(size_t size)
 先实现统一的默认删除器，相当于把之前的 `delete/delete[]` 释放逻辑重新封装起来。默认删除器被定义为可调用对象，可以像函数指针一样直接调用并执行对应逻辑。
 
 默认删除器代码示例：
+
 ```cpp
 // default deleter - object
 template <typename T>
@@ -739,6 +757,7 @@ struct default_deleter<T[]>
 ```
 
 然后为 `unique_ptr` 添加自定义删除器的接口，允许传入自定义删除器作为参数。修改构造函数，同时记得将之前的资源释放逻辑全部替换为调用删除器 `deleter(ptr)`。
+
 ```cpp
 template <typename T, typename Deleter = default_deleter<T>>
 class unique_ptr
@@ -759,6 +778,7 @@ public:
 ```
 
 `unique_ptr` 的删除器实例由智能指针自身管理，每一份资源对应一个 `unique_ptr`， 对应一个删除器。
+
 `shared_ptr` 的删除器由控制块管理，同一份资源只会有一个删除器。
 
 可以发现，`unique_ptr` 的删除器与类型紧密绑定，每次创建 `unique_ptr` 时，会因为传入的删除器不同而导致本质上的类型不同。对于独享资源的情况并没有影响，但是对于共享资源的 `shared_ptr` 这种模式会造成不必要的麻烦。
@@ -772,6 +792,7 @@ public:
 这样一来我们在调用删除器时，直接通过 `deleter_base` 调用，而完全不用关心类型的问题。
 
 `deleter_base/deleter_wrapper` 类型擦除代码示例：
+
 ```cpp
 // base class for custom deleters ( type-erased )
 class deleter_base
@@ -794,9 +815,11 @@ public:
     }
 };
 ```
->更符合标准库的做法是作为 `control_block` 的内部类
+
+> 更符合标准库的做法是作为 `control_block` 的内部类
 
 修改后的 `control_block` 代码示例：
+
 ```cpp
 template <typename T>
 class control_block
@@ -825,7 +848,8 @@ public:
 ```
 
 最后再修改 `shared_ptr` 中的构造函数以及资源释放逻辑的相关代码即可。
-```cpp    
+
+```cpp
 	// constructor: default
     explicit shared_ptr(T *p = nullptr) : cb(p ? new control_block<T>(p) : nullptr), ptr(p) {}
 
@@ -833,4 +857,3 @@ public:
     template <typename Deleter>
     shared_ptr(T *p, Deleter d) : cb(p ? new control_block<T>(p, d) : nullptr), ptr(p) {}
 ```
-

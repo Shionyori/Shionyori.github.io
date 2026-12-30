@@ -19,10 +19,11 @@ tags:
 ---
 
 # 客户端
+
 | 类别 | 方案 | 用途 |
 | --- | --- | --- |
-| 桌面 / 移动浏览器	| Chrome、Edge、Firefox、Safari | 标准 Web 应用的主要运行环境 |
-| WebView 容器 | Android WebView、WKWebView	| 将 Web 页面嵌入原生应用 |
+| 桌面 / 移动浏览器 | Chrome、Edge、Firefox、Safari | 标准 Web 应用的主要运行环境 |
+| WebView 容器 | Android WebView、WKWebView | 将 Web 页面嵌入原生应用 |
 | 桌面应用容器 | Electron、Tauri | 使用 Web 技术构建桌面应用 |
 
 一般情况下 Web 服务都是让用户从浏览器输入网址访问，对于浏览器，作为开发者也就谈不上所谓的选择了。用户可能会使用 Chrome、Edge、Firefox 等常见的桌面浏览器，或者是使用他们相应的移动端版本。这时我们主要考虑的是网页在不同浏览器、PC/移动端的适配问题。
@@ -72,6 +73,7 @@ DNS 负责将域名解析到相应的 IP 地址，CDN 则通过分布式节点�
 从前端发送的请求到达服务端后，一般不会直接交给后端（除非是本地测试），而是需要先经过反向代理服务器，主流的选择有 Nginx、Apache、Caddy。
 
 反向代理位于客户端和后端服务之间，可以负责：
+
 - 将请求转发到不同的后端服务
 - 实现负载均衡
 - 统一处理 HTTPS 证书
@@ -104,7 +106,7 @@ DNS 负责将域名解析到相应的 IP 地址，CDN 则通过分布式节点�
 | OpenID Connect | 身份认证协议 |
 | RBAC | 基于角色的访问控制 |
 | ABAC | 基于属性的访问控制 |
-| SSO 单点登录 | |
+| SSO 单点登录 |  |
 
 这部分是可选的，取决于服务的具体内容。
 

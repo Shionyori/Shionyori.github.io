@@ -3,7 +3,7 @@ title: LangChain 的基本使用
 date: 2026-08-18
 updated: 2026-08-29
 cover: /images/posts/LangChain的基本使用/cover.png
-categories: 
+categories:
   - LangChain
 tags:
   - LangChain
@@ -62,7 +62,6 @@ llm = DeepSeekChat(
 )
 ```
 
-
 ## 1.3 invoke / stream / batch
 
 `init_chat_model` 返回的是一个 `Runnable` 对象，所有 `Runnable` 对象都支持三种调用模式：
@@ -97,6 +96,7 @@ responses = llm.batch(["你好", "hello"])
 ## 2.1 消息类型
 
 当我们使用 `Chat` 模型时，输入的 `Prompt` 是一组消息（`Message`），消息主要分为以下三种类型：
+
 - `SystemMessage`：系统消息，通常用于设定角色、行为规范等
 - `HumanMessage`：人类消息，通常用于用户输入
 - `AIMessage`：AI 消息，通常用于模型输出（多轮对话的上下文）
@@ -111,6 +111,7 @@ model.invoke(messages)
 ```
 
 `ChatMessage` 是 `SystemMessage` / `HumanMessage` / `AIMessage` 的父类，使用 `role` 字段区分消息类型。
+
 - `system`：系统消息
 - `human`：人类消息
 - `assistant`：AI 消息
@@ -133,6 +134,7 @@ LangChain 提供了三种 `Prompt` 模板：
 1. `PromptTemplate`
 
 `PromptTemplate` 是最基础的 `Prompt` 模板， 它可以将一个字符串模板和一组输入变量组合成一个 `Prompt`。
+
 - 适用于单条消息的场景
 - 使用 `from_template` 方法创建 `PromptTemplate` 对象
 - 使用 `format` 方法填充模板得到一个字符串，或者使用 `format_messages` 方法得到一个消息列表
@@ -151,6 +153,7 @@ model.invoke(prompt_template.format(user_input="我想了解你的背景和能�
 2. `ChatPromptTemplate`
 
 `ChatPromptTemplate` 的不同之处在于它可以处理多条消息，它可以将多条消息组合成一个 `Prompt`。
+
 - 适用于多轮对话的场景
 - 使用 `from_messages` 方法创建 `ChatPromptTemplate` 对象
 - 使用 `format_messages` 方法填充模板得到一个消息列表，或者使用 `format` 方法得到一个字符串
@@ -242,6 +245,7 @@ loaded_prompt_template = load_prompt("prompt_template.json") # 加载
 输出解析器用于将模型的输出解析为特定的格式，例如将文本输出解析为 JSON、Python 对象或自定义数据结构。LangChain 提供了多种内置的输出解析器，同时也支持自定义解析器。
 
 常用的输出解析器包括：
+
 - `StrOutputParser`：将模型输出解析为字符串
 - `JsonOutputParser`：将模型输出解析为 JSON 对象
 - `PythonOutputParser`：将模型输出解析为 Python 对象

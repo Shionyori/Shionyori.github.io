@@ -23,11 +23,11 @@ tags:
 
 `curl` 测试结果如下：
 
-| Attempt                         | 宿主机（Windows）      | WSL2（服务所在） |
-| ------------------------------- | --------------------- | ---------------- |
-| `curl http://192.168.1.16:5173` | Failed to connect     | Succeed          |
-| `curl localhost:5173`           | Succeed               | Succeed          |
-| `curl 127.0.0.1:5173`           | Succeed               | Succeed          |
+| Attempt | 宿主机（Windows） | WSL2（服务所在） |
+| --- | --- | --- |
+| `curl http://192.168.1.16:5173` | Failed to connect | Succeed |
+| `curl localhost:5173` | Succeed | Succeed |
+| `curl 127.0.0.1:5173` | Succeed | Succeed |
 
 经过后续了解，得知这主要是 Windows 自身的回环短路优化机制导致的。
 
@@ -49,13 +49,13 @@ tags:
 
 分别起服务进行连通性测试，结果如下：
 
-| Request                       | 网络模式           | 可达性 / 数据包入口     |
-| ----------------------------- | -------------- | ------------- |
-| Windows → WSL2（localhost） | NAT           | 成功，WSL2 的 `lo`（经代理模拟）  |
-| Windows → WSL2（localhost） | Mirrored      | 成功，WSL2 的 `eth0`（Hyper-V 投递） |
-| WSL2 → Windows（localhost） | NAT           | 失败                     |
-| WSL2 → Windows（localhost） | Mirrored      | 成功，Windows 的 `lo`（识别为本地回环）  |
-| WSL2 → Windows（网关/局域网 IP）    | NAT / Mirrored | Windows 的物理/虚拟网卡（外部流量）       |
+| Request | 网络模式 | 可达性 / 数据包入口 |
+| --- | --- | --- |
+| Windows → WSL2（localhost） | NAT | 成功，WSL2 的 `lo`（经代理模拟） |
+| Windows → WSL2（localhost） | Mirrored | 成功，WSL2 的 `eth0`（Hyper-V 投递） |
+| WSL2 → Windows（localhost） | NAT | 失败 |
+| WSL2 → Windows（localhost） | Mirrored | 成功，Windows 的 `lo`（识别为本地回环） |
+| WSL2 → Windows（网关/局域网 IP） | NAT / Mirrored | Windows 的物理/虚拟网卡（外部流量） |
 
 经过了解，得知 NAT 模式和 Mirrored 模式下，数据包的交换机制有所不同：
 
@@ -77,18 +77,14 @@ tags:
 
 因此，监听不同的 IP 地址会导致不同的接收行为：
 
-| Listen          | 含义                          | 在 WSL2 中的具体表现       |
-| --------------- | --------------------------- | ------------------------------------ |
-| `127.0.0.1` | 只监听 `lo`（回环接口）             | 只能接受来源 IP 是 `127.0.0.1` 的包 |
-| `192.168.1.x` | 只监听 `eth0`（外部网卡）             | 只能接受来源 IP 是 `192.168.1.x` 的包 |
-| `0.0.0.0`   | 监听本机所有网络接口（`lo` + `eth0` 等） | 只要目标端口匹配，Linux 内核就会接收 |
+| Listen | 含义 | 在 WSL2 中的具体表现 |
+| --- | --- | --- |
+| `127.0.0.1` | 只监听 `lo`（回环接口） | 只能接受来源 IP 是 `127.0.0.1` 的包 |
+| `192.168.1.x` | 只监听 `eth0`（外部网卡） | 只能接受来源 IP 是 `192.168.1.x` 的包 |
+| `0.0.0.0` | 监听本机所有网络接口（`lo` + `eth0` 等） | 只要目标端口匹配，Linux 内核就会接收 |
 
 现在我们回到最初的问题：为什么在 WSL2 中起 Vite 服务时，宿主机的浏览器无法通过 `localhost:5173` 访问？
 
 在 Mirrored 模式下，当我们从 Windows 浏览器访问 `localhost:5173` ，数据包在 Linux 内核中是从 `eth0`（外部网卡）进入的，它的源 IP 为 `192.168.1.16`（主机的局域网 IP）。如果 Vite 服务进程监听的是 `127.0.0.1`，Linux 内核会因源地址校验机制而将数据包丢弃。而 Vite 服务默认只监听 `127.0.0.1`，所以导致来自 Windows 浏览器的请求无法到达服务进程，也就无法访问。
 
 所以为了让 Windows 能通过 `localhost` 访问 WSL2 的服务，该**服务进程推荐监听 `0.0.0.0`**。
-
-
-
- 

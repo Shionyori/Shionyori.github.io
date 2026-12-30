@@ -7,7 +7,7 @@ categories: C++
 tags:
   - C++
   - 异步编程
-  - future 
+  - future
   - promise
   - packaged_task
   - async
@@ -20,12 +20,14 @@ C++ 的异步编程围绕一个核心展开：启动一个任务，在未来的�
 # 1. 异步编程的基础
 
 主要涉及的头文件有：
+
 ```cpp
 #include <future> // std::future, std::promise, std::packaged_task, std::async
 #include <thread> // std::thread 底层线程支持
 ```
 
 异步三要素：
+
 1. **`std::future<T>`**：获取异步结果的“只读句柄”，一次性获取（`get()` 后失效）
 2. **`std::promise<T>`**：手动设置异步结果的“写入端”，与 `future` 成对出现，通过 `get_future()` 关联
 3. **任务载体**：执行逻辑的封装，具体为 `std::async`（自动调度）、`std::packaged_task`（手动调度）、`std::thread`（原始线程）
@@ -88,6 +90,7 @@ void get();
 2. `wait()` / `wait_for()` / `wait_until()`
 
 等待共享状态就绪
+
 - `wait()`：阻塞直到共享状态就绪
 - `wait_for(duration)`：阻塞指定时间，超时返回
 - `wait_until(time_point)`：阻塞直到指定时间点，超时返回
@@ -99,6 +102,7 @@ fut.wait_until(std::chrono::system_clock::now() + 1s)
 ```
 
 其中 `wait_for()` 和 `wait_until()` 返回值为 `std::future_status`，表示共享状态的当前状态：
+
 ```cpp
 enum class std::future_status {
     ready,      // 共享状态已就绪（有结果/异常）
@@ -110,6 +114,7 @@ enum class std::future_status {
 ---
 
 1. `future` / `promise` 手动通信
+
 ```cpp
 int main() {
     std::promise<int> promise;
@@ -129,6 +134,7 @@ int main() {
 ```
 
 2. `promise` 传递异常
+
 ```cpp
 int main() {
     std::promise<int> promise;
@@ -154,6 +160,7 @@ int main() {
 # 3. std::packaged_task
 
 `std::packaged_task` 是手动调度的异步任务包装器，本质上就是**可调用对象 + 内置`promise<R>` + 自动绑定 `future<R>`**。
+
 - 可通过 `get_future()` 获取与之绑定的 `future`，**只能调用一次**
 - **只可移动**，不可拷贝：
     - 传递时必须显式地使用 `std::move()`
@@ -165,6 +172,7 @@ class packaged_task<R(Args...)> // 特化：包装返回 R 且接收 Args... 的
 ```
 
 具体的使用方法如下：
+
 ```cpp
 // 创建任务
 std::packaged_task<int(int)> task([](int x) { return x * 2; });
@@ -192,6 +200,7 @@ thread_pool.enqueue([task_ptr](int x) { (*task_ptr)(x); }, 10);
 # 4. std::async
 
 `std::async` 是自动调度的异步任务，本质上是 **`packaged_task` + 策略驱动的自动调度器**，也就是对 `packaged_task` 的**高层便利封装**。
+
 - 自动返回一个 `std::future<R>`，用于获取异步任务的结果
 - 任务执行的默认策略为 `async | deferred`（异步或延迟执行），实际使用时一般指定 `async` 策略
 
@@ -205,11 +214,13 @@ std::future<std::invoke_result_t<std::decay_t<F>, std::decay_t<Args>...>> async(
 ```
 
 启动策略：
+
 1. `std::launch::async`：立即创建新线程执行
 2. `std::launch::deferred`：延迟到 `get()/wait()` 时在当前线程同步执行
 3. `async | deferred`：默认策略
 
 具体的使用方法如下：
+
 ```cpp
 #include <future>
 #include <iostream>
@@ -233,6 +244,7 @@ int main() {
 ```
 
 使用 `std::async` 可以轻松实现并行计算，以分块求和为例：
+
 ```cpp
 template<typename Iterator>
 double parallel_sum(Iterator begin, Iterator end) {
@@ -260,6 +272,7 @@ double parallel_sum(Iterator begin, Iterator end) {
 # 6. std::shared_future
 
 `std::shared_future` 是 `std::future` 的共享版本，允许多个线程同时访问同一个共享状态的结果。
+
 - 由 `future` 调用 `share()` 方法获取，原来的 `future` 会变为无效 （允许隐式转换）
 - `get()` **可以被多次调用**，内部使用引用计数管理共享状态
 - 其余方法与 `std::future` 相同（如 `wait()`、`wait_for()`、`wait_until()`）
@@ -271,6 +284,7 @@ auto shared = std::async(...).share();
 ```
 
 使用 `std::shared_future` 可以让多个线程等待同一个结果：
+
 ```cpp
 int main() {
     std::promise<int> promise;

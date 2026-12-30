@@ -93,7 +93,6 @@ public:
 };
 ```
 
-
 ## 2.3 函数模板的全特化
 
 ```cpp
@@ -105,6 +104,7 @@ void printValue(const T& value, U letter) {
 ```
 
 函数模板全特化：
+
 ```cpp
 // 函数模板全特化（不推荐）
 template <>
@@ -114,6 +114,7 @@ void printValue<std::string, int>(const std::string& value, int letter) {
 ```
 
 建议使用函数重载而非函数模板的全特化：
+
 ```cpp
 // 函数重载（调用优先级高于模板）
 void printValue(const std::string& value, int letter) {
@@ -122,6 +123,7 @@ void printValue(const std::string& value, int letter) {
 ```
 
 函数模板没有偏特化，但是可以对模板函数重载，相当于新建了一个模板：
+
 ```cpp
 template <typename T>
 void printValue(const T& value, double letter) {
@@ -152,6 +154,7 @@ void printAll(const T& first, const Args&... rest) {
     printAll(rest...); // 递归调用
 }
 ```
+
 ## 3.2 折叠表达式
 
 左折叠和右折叠的区别在于操作符的结合顺序不同，但对于大多数操作符来说，结果是相同的
@@ -208,6 +211,7 @@ CRTP（Curiously Recurring Template Pattern，奇异递归模板模式）是一�
 但是，==CRTP 的设计原则就是假设 Derived 会继承于 Base==。
 
 CRTP 要求所有的派生类都应有如下形式的定义：
+
 ```cpp
 class Derived1 : public Base<Derived1> {};
 class Derived2 : public Base<Derived2> {};
@@ -216,6 +220,7 @@ class Derived2 : public Base<Derived2> {};
 而在实际使用时，我们只使用`Derived1`，`Derived2`的对象，不会直接使用`Base<Derived1>`，`Base<Derived2>`类型定义对象。这就保证了当`static_cast`被执行的时候，基类`Base<DerivedX>`的指针一定指向一个子类 DerivedX 的对象，因此转换是安全的。
 
 代码示例：
+
 ```cpp
 #include <iostream>
 // 基类模板
@@ -262,12 +267,14 @@ int main() {
 核心理念：==替换失败不是错误==
 
 编译器在尝试推导模板参数时，发现某个参数不存在，就会发生“替换失败”：
+
 - 如果发生在**函数体内**，会导致编译失败（硬错误）
 - 如果发生在**函数签名/模板参数列表**，编译器会静默移除该候选函数（SFINAE 生效）
 
 ## enable_if
 
 `enable_if` 本身是一个类模板，它的定义大致如下：
+
 ```cpp
 // enable_if 主模板（当第一个模板参数为 false 时，没有定义 type 成员）
 template<bool B, typename T = void>
@@ -283,6 +290,7 @@ struct enable_if<true, T> {
 我们可以用条件表达式替换 `enable_if` 的第一个模板参数 `bool B`，从而决定 `type` 成员是否存在，是否触发 SFINAE 机制。
 
 具体使用示例如下：
+
 ```cpp
 // make_unique - object
 template <typename T, typename... Args,
@@ -302,6 +310,7 @@ unique_ptr<T> make_unique(size_t size) {
 其中 `std::is_array` 是一个类型特征模板，它用于判断给定的类型是否为数组类型。
 
 `std::is_array<T>::value` 会在编译期返回一个布尔值：
+
 - 如果 `T` 是数组类型，则返回 `true`
 - 如果 `T` 不是数组类型，则返回 `false`
 

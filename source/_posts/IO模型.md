@@ -35,6 +35,7 @@ IO 模型是描述程序与输入/输出操作之间交互方式的抽象概念�
 # 1. 阻塞与非阻塞
 
 `socket` 存在两种模式：
+
 1. **阻塞**：当一个线程对一个 `socket` 进行读写操作时（如调用 `recv()`），如果 `socket` 缓冲区没有可读数据/可写空间，线程就会被阻塞
 2. **非阻塞**：当一个线程对一个 `socket` 进行读写操作时，线程不会被阻塞，而是返回错误码，程序需要不断轮询 `socket` 状态直到 `socket` 就绪并完成相应读写操作
 
@@ -48,6 +49,7 @@ fcntl(fd, F_SETFL, flags | O_NONBLOCK); // 将原有标志位与 O_NONBLOCK 进�
 如果不引入额外机制，非阻塞模式会导致 IO 不断轮询，浪费 CPU 资源。
 
 因此 `socket` 的非阻塞模式一般与 IO 多路复用机制（如 `epoll`）配合使用：
+
 - IO 多路复用：内核主动告知哪些 `fd` 就绪，避免用户态无效轮询
 - 非阻塞：确保拿到就绪通知后，实际的读写操作不会意外卡住线程
 
@@ -203,6 +205,7 @@ if (activity > 0) {
 ### 2.3.2 epoll_event 与 epoll_data
 
 `epoll_event` 的组成：
+
 ```cpp
 struct epoll_event
 {
@@ -212,6 +215,7 @@ struct epoll_event
 ```
 
 `epoll_data` 是一个联合体（同一时间只有一个成员有效）：
+
 ```cpp
 typedef union epoll_data
 {
@@ -292,5 +296,6 @@ epoll_ctl(epfd, EPOLL_CTL_ADD, connfd, &ev);
 ```
 
 使用 ET 模式，必须遵守以下规则：
+
 1. 必须循环读写，直到 `EAGAIN`，否则可能会错过后续的就绪通知
 2. `socket` 必须设置为非阻塞模式，否则可能会阻塞在读写操作上，导致无法处理其他就绪的 `fd`

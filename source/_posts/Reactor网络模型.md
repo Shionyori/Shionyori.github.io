@@ -155,6 +155,7 @@ Channel* Epoll::getChannel(int i) const
 `Channel` 表示一个 `fd` 的事件对象，每个 socket 对应一个 `Channel`，它负责记录关注的事件、保存回调函数。
 
 `Channel` 中储存了以下重要信息：
+
 - `fd`：代表哪个描述符（socket）
 - `events` / `revents`：
   - `events`：注册时关心的事件（会被 `Epoll::add / mod` 送进内核）
@@ -517,6 +518,7 @@ void EventLoop::doPendingFunctors()
 ### 3.1.1 类定义
 
 `Buffer` 内部维护一个 `std::vector<char>` 和两个下标（`readIndex`、`writeIndex`）：
+
 - `readIndex` 之前是已经读走的数据
 - `readIndex` 到 `writeIndex` 之间是可读数据
 - `writeIndex` 之后是可写空间
@@ -1103,6 +1105,7 @@ void Connection::sendInLoop(const char* data, size_t len)
 ```
 
 两个 `Buffer` 各司其职：
+
 - `inputBuffer` 解决“收到的数据凑不成完整消息”（拆包、粘包）
 - `outputBuffer` 解决“要发的数据一次发不完”（非阻塞写）
 
@@ -1111,6 +1114,7 @@ void Connection::sendInLoop(const char* data, size_t len)
 给 `self` 赋值 `shared_from_this()` 是必须的（`shared_from_this()` 返回当前对象的 shared_ptr），否则回调执行期间 `Connection` 对象可能被销毁，导致回调里访问成员变量时出现悬空指针。`shared_ptr` 的引用计数机制保证了回调执行期间 `Connection` 对象不会被销毁。
 
 状态机的设计是为了处理两种特殊情况：
+
 1. 重复关闭：`handleClose` 开头判断 `Disconnected` 就直接返回，因为 `EPOLLERR`、对端关闭、写错误都可能先后触发它
 2. `shutdown()` 的延迟：调用 `shutdown()` 时如果 `outputBuffer` 里还有数据没发完，不能立刻 `::shutdown`，得等 `handleWrite` 把数据发干净，这也是 `state == Disconnecting` 那个分支存在的原因
 

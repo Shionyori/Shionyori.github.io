@@ -82,7 +82,7 @@ math: true
 ```
 
 | 参数 | 说明 |
-|------|------|
+| --- | --- |
 | `src` | 图片路径，必填 |
 | `alt` | 替代文本 |
 | `caption` | 图片下方标题 |
@@ -120,14 +120,12 @@ Stay hungry, stay foolish.
 ## Details 折叠面板
 
 {% details "点击展开：环境配置步骤" %}
-
 1. 安装 Node.js 20+
 2. 全局安装 Hexo CLI：`npm i -g hexo-cli`
 3. 初始化站点：`hexo init blog && cd blog`
 4. 安装主题：`git clone https://github.com/Shionyori/hexo-theme-shion themes/shion`
 5. 构建主题：`cd themes/shion && npm install && npm run build`
 6. 启动开发服务器：`cd ../.. && hexo server`
-
 {% enddetails %}
 
 语法：
@@ -259,7 +257,7 @@ post:
 Markdown 表格直接渲染，自动适配主题配色：
 
 | 评论系统 | 类型 | 配置复杂度 |
-|----------|------|:--:|
+| --- | --- | :---: |
 | Giscus | GitHub Discussions | 低 |
 | Waline | 自托管 | 中 |
 | Disqus | SaaS | 低 |
@@ -318,7 +316,7 @@ appearance:
 键盘快捷键（输入框聚焦时不触发）：
 
 | 快捷键 | 操作 |
-|--------|------|
+| --- | --- |
 | `Space` | 播放 / 暂停 |
 | `Ctrl+→` | 下一首 |
 | `Ctrl+←` | 上一首 |
